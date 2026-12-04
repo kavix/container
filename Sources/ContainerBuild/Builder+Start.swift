@@ -24,6 +24,7 @@ import ContainerizationOCI
 import Foundation
 import Logging
 import TerminalProgress
+import Virtualization
 
 extension Builder {
     public static let builderResourceDir = "builder"
@@ -31,6 +32,7 @@ extension Builder {
     public static func start(
         cpus: Int64?,
         memory: String?,
+        rosetta: Bool? = nil,
         log: Logger,
         ssh: Bool = false,
         dnsNameservers: [String] = [],
@@ -156,7 +158,19 @@ extension Builder {
             }
         }
 
-        let useRosetta = containerSystemConfig.build.rosetta
+        let rosettaInstalled = VZLinuxRosettaDirectoryShare.availability == .installed
+        let useRosetta: Bool
+        if let rosetta {
+            if rosetta && !rosettaInstalled {
+                throw ContainerizationError(.unsupported, message: "Rosetta is not installed on this host")
+            }
+            useRosetta = rosetta
+        } else if containerSystemConfig.build.rosetta && !rosettaInstalled {
+            log.info("Rosetta is not installed; starting builder without Rosetta")
+            useRosetta = false
+        } else {
+            useRosetta = containerSystemConfig.build.rosetta
+        }
         let shimArguments = [
             "--debug",
             "--vsock",

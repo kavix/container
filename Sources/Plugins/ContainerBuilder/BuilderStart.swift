@@ -39,6 +39,9 @@ struct BuilderStart: AsyncParsableCommand {
     )
     var memory: String?
 
+    @Flag(inversion: .prefixedNo, help: "Enable Rosetta x86-64 translation for the builder container")
+    var rosetta: Bool?
+
     @OptionGroup
     public var dns: Flags.DNS
 
@@ -68,6 +71,7 @@ struct BuilderStart: AsyncParsableCommand {
         try await Builder.start(
             cpus: self.cpus,
             memory: self.memory,
+            rosetta: self.rosetta,
             log: log,
             dnsNameservers: self.dns.nameservers,
             dnsDomain: self.dns.domain,

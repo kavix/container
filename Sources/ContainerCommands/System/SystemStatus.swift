@@ -43,7 +43,10 @@ extension Application {
 
         public func run() async throws {
             let domain = try ServiceManager.getDomainString()
-            let isRegistered = (try? ServiceManager.isRegistered(fullServiceLabel: "\(domain)/\(prefix)apiserver")) ?? true
+            var isRegistered = (try? ServiceManager.isRegistered(fullServiceLabel: "\(domain)/\(prefix)apiserver")) ?? true
+            if !isRegistered && domain == "user/\(getuid())" {
+                isRegistered = (try? ServiceManager.isRegistered(fullServiceLabel: "gui/\(getuid())/\(prefix)apiserver")) ?? true
+            }
             if !isRegistered {
                 try Output.render(payload: StatusPayload(status: "unregistered"), format: format) {
                     "apiserver is not running and not registered with launchd"
